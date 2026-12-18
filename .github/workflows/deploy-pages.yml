@@ -1,8 +1,12 @@
 name: Deploy static site to GitHub Pages
 
+# Checks run on every push and pull request. Publishing to GitHub Pages is
+# manual only: Pages is not switched on for this repository, so an automatic
+# deploy failed on every push, and nothing should go public by accident.
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,13 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.14'
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '24'
       - name: Install Python dependencies
@@ -34,6 +38,7 @@ jobs:
         run: node --test web/*.test.mjs
 
   deploy:
+    if: github.event_name == 'workflow_dispatch'
     needs: checks
     permissions:
       contents: read
@@ -45,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Prepare application files
