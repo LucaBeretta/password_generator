@@ -4,3 +4,13 @@ __pycache__/
 venv/
 .pytest_cache/
 data/
+
+# Secrets and local keys: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
